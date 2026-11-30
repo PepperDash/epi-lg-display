@@ -23,7 +23,7 @@ namespace PepperDash.Essentials.Plugins.Lg.Display
 
             // Keep equal to the PepperDashEssentials PackageReference version in the csproj: the version
             // this plugin is compiled against is its minimum
-            MinimumEssentialsFrameworkVersion = "2.16.0";
+            MinimumEssentialsFrameworkVersion = "3.0.0";
         }
 
         /// <inheritdoc />
@@ -33,11 +33,12 @@ namespace PepperDash.Essentials.Plugins.Lg.Display
                          ?? new MockLgDisplayPropertiesConfig();
             var options = config.Mock ?? new MockLgDisplayOptions();
 
-            var responder = new MockLgDisplayResponder(ParseSetId(config.Id), options);
+            // A UM5K series config gets a mock that answers like that panel (HDMI 3 is a6)
+            var responder = new MockLgDisplayResponder(ParseSetId(config.Id), options, config.Um5kSeriesInputCodes);
             var comms = new MockLgDisplayCommunication(dc.Key + "-mockComm", responder, options.ResponseDelayMs);
 
             MockLgDisplayConsole.Register(dc.Key, responder);
-            Debug.LogInformation("Building mock LG display '{0}' (no hardware). Console: mocklg {0} status", dc.Key);
+            Debug.LogInformation("Building mock LG display '{Key}' (no hardware). Console: mocklg {Key} status", dc.Key, dc.Key);
 
             return new LgDisplayController(dc.Key, dc.Name, config, comms);
         }
